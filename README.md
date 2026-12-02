@@ -29,3 +29,6 @@ Goal: demonstrate senior/principal data architect credibility through **decision
 
 ## Progress
 See `docs/plan/PLAN-60-DAYS.md`. Tick off days in the tracker.
+
+## Scenario
+All projects design for a fictional UK retail bank. See [docs/client/CLIENT-BRIEF.md](docs/client/CLIENT-BRIEF.md).
