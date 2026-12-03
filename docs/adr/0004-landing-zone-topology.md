@@ -15,16 +15,26 @@ The platform must keep all data in the UK (NFR-05), have no public endpoints on 
 | C. Virtual WAN managed hub | Less hub plumbing, built-in routing, good for many branches or regions | Less control over some patterns, extra cost, fewer teams have experience, our footprint is two regions with few branches | Medium to high | Medium: fit and cost |
 
 ## Decision
-Option B: management group hierarchy following the Azure landing zone pattern, with a hub VNet per region (UK South primary, UK West DR) and one spoke subscription per environment (dev, test, prod) for the data platform.
+We will use the Azure landing zone pattern. Management groups hold the policy, and each environment (dev, test, prod) gets its own spoke subscription for the data platform. Each region has one hub: UK South is primary and UK West is DR.
 
-- Policies are assigned at management group level: allowed locations (UK South and UK West only), deny public network access on storage and key vault, require diagnostic settings to central Log Analytics, require tags.
-- Private endpoints are used for data services. Private DNS zones live in the connectivity subscription and are linked to the spokes.
-- Egress goes through the hub firewall.
+How it works:
+- Governance is set once, at management group level, and inherited by every subscription. That covers allowed regions (UK South and UK West), blocking public network access on storage and Key Vault, central logging, and required tags.
+- Data services are reached through private endpoints. Private DNS zones sit in the connectivity subscription and are linked to each spoke, so name resolution is managed in one place.
+- Outbound traffic from the spokes goes through the hub firewall, so there is one place to inspect and log it.
+
+We chose this over a flat network because the bank needs central control and a clear audit trail. We chose it over Virtual WAN because we have two regions and few branch sites, so the extra routing automation would not pay for its cost.
 
 ## Consequences
-Positive: central policy and audit, clean environment separation, and a topology regulators recognise.
-Negative: firewall and DNS add cost and operational effort, and private endpoints for every service increase build time (R-03).
-Fabric note: Fabric is a SaaS service, so isolation is handled with tenant and workspace-level private link and capacity settings, not VNet injection. The network design must be checked against Fabric's current private link and outbound access features before build.
+Good:
+- Policy and audit evidence live in one place, which makes regulator and internal audit conversations simpler.
+- A mistake in dev cannot reach prod, because environments are separate subscriptions.
+- The topology is a recognised pattern, so new engineers and auditors can follow it quickly.
+
+Costs and risks:
+- The firewall and private DNS add run cost and need an owner (risks R-03 and R-05).
+- Every data service needs a private endpoint and DNS link, which slows the first build and is the most likely source of "it can't connect" incidents.
+- Strict deny policies can block legitimate deployments, so we need an exception process with an expiry date (risk R-08).
+- Fabric is SaaS and is not placed inside our VNets. Its isolation depends on tenant and workspace-level private link and capacity settings. Confirm in the current Microsoft documentation that these meet NFR-11 before we commit.
 
 ## Revisit triggers
 - More than two regions or many branch connections, where Virtual WAN becomes more attractive.

@@ -9,3 +9,5 @@
 | R-05 | Cost overruns from always-on capacity | Medium | Medium | Capacity right-sizing, budgets and alerts, scheduled scale-down in non-prod | FinOps owner | Open |
 | R-06 | 18-month migration window slips | Medium | High | Wave plan, early parallel run, clear cutover and rollback criteria | Programme manager | Open |
 | R-07 | Erasure from immutable storage and backups cannot meet 30 days | Medium | High | PII isolation and tokenisation; documented backup retention behaviour | Data protection lead | Open |
+| R-08 | Deny policies block legitimate deployments, including managed resources created by services such as Databricks or Fabric | Medium | Medium | Roll out in Audit first, review compliance, then enforce; policy exemptions with owner and expiry; test policies in the sandbox | Platform lead | Open |
+| R-09 | Policy exemptions and exceptions accumulate and weaken the guardrails over time | Medium | Medium | Exemption register with expiry dates, monthly review, alert on new exemptions, report compliance to the architecture board | Architect | Open |
